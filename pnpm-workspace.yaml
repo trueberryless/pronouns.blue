@@ -4,6 +4,13 @@ allowBuilds:
   esbuild: false
   sharp: false
   workerd: true
-minimumReleaseAgeExclude:
-  - miniflare@5.20260831.0-alpha
-  - wrangler@4.128.0
+  "@parcel/watcher": false
+  "@tailwindcss/oxide": false
+  canvas: false
+  unrs-resolver: false
+
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+# Releases have no provenance after 1.5.2, so `no-downgrade` flags every recent version.
+trustPolicyExclude:
+  - "@netlify/serverless-functions-api"
