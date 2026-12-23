@@ -2,20 +2,30 @@
   "name": "pronouns.blue",
   "version": "0.2.0",
   "private": true,
+  "homepage": "https://pronouns.blue/",
+  "bugs": {
+    "url": "https://github.com/trueberryless/pronouns.blue/issues"
+  },
+  "license": "MIT",
+  "author": "trueberryless <trueberryless@gmail.com> (https://felixs.dev)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trueberryless/pronouns.blue.git"
+  },
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "astro": "astro",
     "build": "wrangler types --include-runtime=false --install-skills=false && astro check && astro build",
-    "preview": "wrangler dev",
-    "deploy": "pnpm build && wrangler deploy",
-    "test": "vitest run",
     "check": "wrangler types --include-runtime=false --install-skills=false && astro check",
-    "lint:check": "oxlint --deny-warnings",
-    "lint:fix": "oxlint --fix",
+    "deploy": "pnpm build && wrangler deploy",
+    "dev": "astro dev",
     "format:check": "oxfmt --check",
     "format:fix": "oxfmt",
-    "astro": "astro",
-    "generate-types": "wrangler types --include-runtime=false --install-skills=false"
+    "generate-types": "wrangler types --include-runtime=false --install-skills=false",
+    "lint:check": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "preview": "wrangler dev",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.2.6",
@@ -30,7 +40,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/node": "^26.4.0",
-    "oxfmt": "^0.65.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.80.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11",
@@ -39,5 +49,5 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@11.7.0"
+  "packageManager": "pnpm@12.6.0"
 }
