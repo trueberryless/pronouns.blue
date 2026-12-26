@@ -1,0 +1,12 @@
+<!-- template-files:start -->
+
+## Checks
+
+Run the checks that cover your change after every edit, and all of them before you finish:
+
+- `pnpm check`
+- `pnpm format:check`
+- `pnpm lint:check --format agent`
+- `pnpm test`
+
+<!-- template-files:end -->
