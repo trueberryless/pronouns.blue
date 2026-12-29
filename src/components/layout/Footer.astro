@@ -1,4 +1,14 @@
+---
+const RING = "did:plc:pbjvqaziagcyv2vqodldn5op/3n4wyjs5icr25";
+const FROM = encodeURIComponent("https://pronouns.blue/");
+---
+
 <footer>
+  <nav aria-label="Webring: Apps on the AT Protocol">
+    <a href={`https://webring.space/go/${RING}/prev?from=${FROM}`}><span aria-hidden="true">← </span>Previous</a>
+    <a href={`https://webring.space/ring/${RING}`}>Apps on the AT Protocol</a>
+    <a href={`https://webring.space/go/${RING}/next?from=${FROM}`}>Next<span aria-hidden="true"> →</span></a>
+  </nav>
   <nav aria-label="Legal">
     <a href="/privacy">Privacy Policy</a>
     <a href="/terms">Terms of Service</a>
@@ -22,6 +32,10 @@
     justify-content: center;
     column-gap: 1.25rem;
     row-gap: 0.25rem;
+  }
+
+  nav + nav {
+    margin-top: 0.5rem;
   }
 
   a {
