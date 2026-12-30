@@ -16,9 +16,16 @@ interface RecordValue {
   updatedAt: string;
 }
 
-interface PdsRecord {
+export interface PdsRecord {
   uri: string;
   value: RecordValue;
+}
+
+export function isNewerRecord(record: PdsRecord, other: PdsRecord) {
+  if (record.value.updatedAt !== other.value.updatedAt) {
+    return record.value.updatedAt > other.value.updatedAt;
+  }
+  return record.uri > other.uri;
 }
 
 async function resolvePdsUrl(did: string) {
@@ -70,13 +77,7 @@ function aggregate(records: PdsRecord[]) {
     const entries = languages.get(language) ?? new Map<string, PdsRecord>();
     const key = record.value.value.toLocaleLowerCase();
     const existing = entries.get(key);
-    if (
-      !existing ||
-      record.value.updatedAt > existing.value.updatedAt ||
-      (record.value.updatedAt === existing.value.updatedAt && record.uri > existing.uri)
-    ) {
-      entries.set(key, record);
-    }
+    if (!existing || isNewerRecord(record, existing)) entries.set(key, record);
     languages.set(language, entries);
   }
   return new Map(
