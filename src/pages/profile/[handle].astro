@@ -12,7 +12,8 @@ export const prerender = false;
 
 const handle = decodeURIComponent(Astro.params.handle ?? "").replace(/^@/, "");
 const actor = await getActorProfile(handle);
-if (!actor) return Astro.redirect("/404");
+// An empty 404 response makes Astro serve the 404 page.
+if (!actor) return new Response(null, { status: 404 });
 const [profile, follows] = await Promise.all([
   getProfileRecords(actor.did).catch(() => null),
   getFollows(actor.did),
