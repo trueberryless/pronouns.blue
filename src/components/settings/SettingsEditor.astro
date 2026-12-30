@@ -5,6 +5,14 @@
   <span class="sr-only">Loading your profile settings</span>
 </section>
 
+<section class="settings card" data-settings-error role="alert" hidden>
+  <h1>Settings</h1>
+  <p class="muted">
+    Your profile couldn’t be loaded. Nothing was changed. Check your connection and try again.
+  </p>
+  <button class="button primary" type="button" data-settings-retry>Try again</button>
+</section>
+
 <section class="settings card" data-settings-content hidden>
   <header class="settings-header">
     <div>
@@ -63,6 +71,10 @@
   h1,
   p {
     margin: 0;
+  }
+
+  [data-settings-retry] {
+    margin-top: 1rem;
   }
 
   :global(.language-card) {

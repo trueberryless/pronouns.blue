@@ -14,7 +14,7 @@ const handle = decodeURIComponent(Astro.params.handle ?? "").replace(/^@/, "");
 const actor = await getActorProfile(handle);
 if (!actor) return Astro.redirect("/404");
 const [{ groups }, follows] = await Promise.all([
-  getProfileRecords(actor.did),
+  getProfileRecords(actor.did).catch(() => ({ groups: [] })),
   getFollows(actor.did),
 ]);
 const description = `View @${actor.handle}’s preferred names and pronouns on pronouns.blue`;
