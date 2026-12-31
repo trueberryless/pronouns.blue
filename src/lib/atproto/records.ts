@@ -16,36 +16,40 @@ interface RecordValue {
   updatedAt: string;
 }
 
-interface PdsRecord {
+export interface PdsRecord {
   uri: string;
   value: RecordValue;
 }
 
-async function resolvePdsUrl(did: string) {
-  try {
-    let url: string | null = null;
-    if (did.startsWith("did:plc:")) {
-      url = `https://plc.directory/${did}`;
-    } else if (did.startsWith("did:web:")) {
-      const [host, ...path] = did.slice("did:web:".length).split(":").map(decodeURIComponent);
-      url =
-        path.length === 0
-          ? `https://${host}/.well-known/did.json`
-          : `https://${host}/${path.join("/")}/did.json`;
-    }
-    if (!url) return null;
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    const document = (await response.json()) as {
-      service?: { type: string; serviceEndpoint: string }[];
-    };
-    return (
-      document.service?.find((service) => service.type === "AtprotoPersonalDataServer")
-        ?.serviceEndpoint ?? null
-    );
-  } catch {
-    return null;
+export function isNewerRecord(record: PdsRecord, other: PdsRecord) {
+  if (record.value.updatedAt !== other.value.updatedAt) {
+    return record.value.updatedAt > other.value.updatedAt;
   }
+  return record.uri > other.uri;
+}
+
+async function resolvePdsUrl(did: string) {
+  let url: string | null = null;
+  if (did.startsWith("did:plc:")) {
+    url = `https://plc.directory/${did}`;
+  } else if (did.startsWith("did:web:")) {
+    const [host, ...path] = did.slice("did:web:".length).split(":").map(decodeURIComponent);
+    url =
+      path.length === 0
+        ? `https://${host}/.well-known/did.json`
+        : `https://${host}/${path.join("/")}/did.json`;
+  }
+  if (!url) throw new Error(`Unsupported DID \`${did}\`.`);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Unable to load the DID document of \`${did}\`.`);
+  const document = (await response.json()) as {
+    service?: { type: string; serviceEndpoint: string }[];
+  };
+  const pds = document.service?.find(
+    (service) => service.type === "AtprotoPersonalDataServer",
+  )?.serviceEndpoint;
+  if (!pds) throw new Error(`No personal data server found for \`${did}\`.`);
+  return pds;
 }
 
 async function listRecords(pds: string, did: string, collection: string) {
@@ -58,7 +62,7 @@ async function listRecords(pds: string, did: string, collection: string) {
     url.searchParams.set("limit", "100");
     if (cursor) url.searchParams.set("cursor", cursor);
     const response = await fetch(url);
-    if (!response.ok) break;
+    if (!response.ok) throw new Error(`Unable to list \`${collection}\` records.`);
     const value = (await response.json()) as { records: PdsRecord[]; cursor?: string };
     records.push(...value.records);
     cursor = value.cursor;
@@ -73,13 +77,7 @@ function aggregate(records: PdsRecord[]) {
     const entries = languages.get(language) ?? new Map<string, PdsRecord>();
     const key = record.value.value.toLocaleLowerCase();
     const existing = entries.get(key);
-    if (
-      !existing ||
-      record.value.updatedAt > existing.value.updatedAt ||
-      (record.value.updatedAt === existing.value.updatedAt && record.uri > existing.uri)
-    ) {
-      entries.set(key, record);
-    }
+    if (!existing || isNewerRecord(record, existing)) entries.set(key, record);
     languages.set(language, entries);
   }
   return new Map(
@@ -104,7 +102,6 @@ function aggregate(records: PdsRecord[]) {
 
 export async function getProfileRecords(did: string) {
   const pds = await resolvePdsUrl(did);
-  if (!pds) return { groups: [] as LanguageGroup[] };
   const [nameRecords, pronounRecords] = await Promise.all([
     listRecords(pds, did, "blue.pronouns.name"),
     listRecords(pds, did, "blue.pronouns.pronoun"),

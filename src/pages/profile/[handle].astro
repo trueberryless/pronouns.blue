@@ -12,20 +12,30 @@ export const prerender = false;
 
 const handle = decodeURIComponent(Astro.params.handle ?? "").replace(/^@/, "");
 const actor = await getActorProfile(handle);
-if (!actor) return Astro.redirect("/404");
-const [{ groups }, follows] = await Promise.all([
-  getProfileRecords(actor.did),
+// An empty 404 response makes Astro serve the 404 page.
+if (!actor) return new Response(null, { status: 404 });
+const [profile, follows] = await Promise.all([
+  getProfileRecords(actor.did).catch(() => null),
   getFollows(actor.did),
 ]);
 const description = `View @${actor.handle}’s preferred names and pronouns on pronouns.blue`;
-Astro.cache.set({ maxAge: 315_360_000, tags: [`profile:${actor.did}`] });
+if (!profile) Astro.response.status = 503;
+if (profile && !follows.failed) Astro.cache.set({ maxAge: 3600, tags: [`profile:${actor.did}`] });
 ---
 
 <BaseLayout title={`@${actor.handle} – pronouns.blue`} {description}>
   <main class="profile-main narrow">
     <ProfileEditButton profileDid={actor.did} />
     <ProfileHeader {actor} />
-    <ProfileGroups {groups} fallbackPronouns={actor.pronouns} />
+    {
+      profile ? (
+        <ProfileGroups groups={profile.groups} fallbackPronouns={actor.pronouns} />
+      ) : (
+        <p class="muted load-error">
+          Names and pronouns couldn’t be loaded. Please try again in a moment.
+        </p>
+      )
+    }
   </main>
   <div class="follows narrow">
     {
@@ -46,6 +56,9 @@ Astro.cache.set({ maxAge: 315_360_000, tags: [`profile:${actor.did}`] });
   .profile-main {
     min-height: 100vh;
     padding-block: 3rem 4rem;
+  }
+  .load-error {
+    text-align: center;
   }
   .follows {
     width: min(100% - 2rem, 48rem);

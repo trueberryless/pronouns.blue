@@ -46,7 +46,7 @@ export async function getFollows(actor: string, cursor?: string) {
   url.searchParams.set("limit", "48");
   if (cursor) url.searchParams.set("cursor", cursor);
   const response = await fetch(url);
-  if (!response.ok) return { follows: [] as FollowProfile[], cursor: undefined };
+  if (!response.ok) return { follows: [] as FollowProfile[], cursor: undefined, failed: true };
   const value = (await response.json()) as {
     follows: {
       did: string;
@@ -64,5 +64,6 @@ export async function getFollows(actor: string, cursor?: string) {
       avatar: follow.avatar ?? null,
     })),
     cursor: value.cursor,
+    failed: false,
   };
 }

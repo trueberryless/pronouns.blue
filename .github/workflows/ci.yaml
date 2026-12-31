@@ -47,3 +47,16 @@ jobs:
 
       - name: Validate Cloudflare deployment
         run: pnpm exec wrangler deploy --dry-run
+
+  ci:
+    name: CI
+    if: ${{ always() }}
+    needs: [validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to pass
+        run: |
+          echo '${{ toJSON(needs) }}'
+          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"

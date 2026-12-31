@@ -1,5 +1,5 @@
 import type { Did } from "@atcute/lexicons/syntax";
-import { getActorProfile } from "../lib/atproto/profile";
+import { getActorProfile, type ActorProfile } from "../lib/atproto/profile";
 import { getProfileRecords, type LanguageGroup } from "../lib/atproto/records";
 import { publishProfile } from "../lib/atproto/publisher";
 import { COMMON_LANGUAGES } from "../lib/editor/constants";
@@ -155,13 +155,33 @@ export async function initializeSettings() {
   const root = document.querySelector<HTMLElement>("[data-editor]");
   const loading = document.querySelector<HTMLElement>("[data-settings-loading]");
   const content = document.querySelector<HTMLElement>("[data-settings-content]");
-  if (!root || !loading || !content) return;
+  const failure = document.querySelector<HTMLElement>("[data-settings-error]");
+  if (!root || !loading || !content || !failure) return;
   const did = getAuthenticatedDid();
   if (!did) {
     window.location.replace("/");
     return;
   }
-  const [actor, profile] = await Promise.all([getActorProfile(did), getProfileRecords(did)]);
+  const elements = { root, loading, content, failure };
+  document
+    .querySelector("[data-settings-retry]")
+    ?.addEventListener("click", () => void loadEditor(did, elements));
+  await loadEditor(did, elements);
+}
+
+// The editor stays unbound until loading works, since saving replaces the stored records.
+async function loadEditor(did: Did, { root, loading, content, failure }: SettingsElements) {
+  failure.hidden = true;
+  loading.hidden = false;
+  let actor: ActorProfile | null;
+  let profile: { groups: LanguageGroup[] };
+  try {
+    [actor, profile] = await Promise.all([getActorProfile(did), getProfileRecords(did)]);
+  } catch {
+    loading.hidden = true;
+    failure.hidden = false;
+    return;
+  }
   groups = normalizeGroups(profile.groups);
   repaint(root);
   bindEditor(root);
@@ -180,4 +200,11 @@ export async function initializeSettings() {
   document.querySelector("[data-save]")?.addEventListener("click", () => void save(did, root));
   loading.hidden = true;
   content.hidden = false;
+}
+
+interface SettingsElements {
+  content: HTMLElement;
+  failure: HTMLElement;
+  loading: HTMLElement;
+  root: HTMLElement;
 }
